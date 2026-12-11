@@ -1,0 +1,12 @@
+Discord Rich Presence for nori, 1.0.0
+
+Needs nori 1.3.1 or later, and Discord's desktop app running. For covers, turn on EnableSharing in
+Navidrome.
+
+1. In nori: Settings > Plugins > Get plugins > Install from file, and pick
+   discord-presence-1.0.0.noriplugin.
+2. On the plugin's page, allow Discord's pipe.
+3. Play a song. The plugin's status line says what it sent to Discord, including which buttons.
+   Discord doesn't show you your own buttons; check from another account.
+
+Logs: %LOCALAPPDATA%\nori\logs\nori.log
