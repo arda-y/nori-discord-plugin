@@ -1,5 +1,5 @@
 //! Discord's local RPC (IPC) protocol, over Discord's own pipe (`discord-ipc-0` to `-9`), which nori
-//! opens for the plugin once the user allows it (`pipes`, plugin API 8, nori >= 1.3.1).
+//! opens for the plugin once the user allows it (`pipes`, plugin API 8). Desktop only: Android has no pipes.
 //!
 //! Discord frame: opcode (u32 LE), length (u32 LE), JSON.
 //! Opcodes:
@@ -37,6 +37,8 @@ const TIMED_OUT: &str = "Discord didn't answer in time";
 pub enum Fail {
     /// nori won't open Discord's pipe: the user hasn't allowed it on the plugin's page.
     NotAllowed,
+    /// this nori has no pipes at all: Android.
+    NoPipes,
     /// no Discord pipe: Discord's desktop app isn't running.
     NoDiscord,
     /// Discord closed the connection (bad client id and the like), with its message.
@@ -62,6 +64,8 @@ impl Conn {
                 // user's pipe, a 9th open pipe and a stopped plugin, but this plugin holds one pipe at most,
                 // and a stopped plugin shows no status.
                 Err(e) if e.kind == ErrorKind::Refused => return Err(Fail::NotAllowed),
+                // Android: nori opens no pipes there, and Discord's app has none to open.
+                Err(e) if e.kind == ErrorKind::Unsupported => return Err(Fail::NoPipes),
                 // no pipe, check next one
                 Err(e) if e.kind == ErrorKind::NotFound => {}
                 Err(e) => last = Fail::Broken(e.detail),

@@ -1,9 +1,8 @@
 //! Discord Rich Presence for nori: shows the song playing as "Listening to …" on your Discord profile.
 //!
 //! Discord's desktop app listens on a pipe (`discord-ipc-N`), which nori opens for the plugin once the
-//! user allows it on the plugin's page (plugin API 8, nori >= 1.3.1)
+//! user allows it on the plugin's page (plugin API 8). Needs nori 1.3.4 or later, for `server` in `net`.
 
-mod hosts;
 mod ipc;
 mod share;
 
@@ -172,6 +171,7 @@ impl Presence {
         self.retry_at_ms = now_ms() + RETRY_MS;
         match f {
             Fail::NotAllowed => status("st_not_allowed", &[]),
+            Fail::NoPipes => status("st_no_pipes", &[]),
             Fail::NoDiscord => status("st_no_discord", &[]),
             Fail::Refused(why) => {
                 log::write(log::Level::Warn, &format!("Discord refused: {why}"));
@@ -324,11 +324,12 @@ fn custom_button() -> Option<(String, String)> {
     (!label.is_empty() && public_https(&url) && url.len() <= 512).then_some((label, url))
 }
 
-/// Discord takes 2 to 128 characters in its text fields.
+/// Discord takes 2 to 128 characters in its text fields: a shorter value gets dots ("A" -> "A.").
+/// Spaces would not do, since Discord trims them and then refuses the field.
 fn field(s: &str) -> String {
     let mut s: String = s.trim().chars().take(128).collect();
     while s.chars().count() < 2 {
-        s.push(' ');
+        s.push('.');
     }
     s
 }
@@ -358,7 +359,8 @@ fn status(words: &str, args: &[String]) {
 impl Lifecycle for Presence {
     fn start(&mut self) {
         // While nori's window is in view: that's where seeks happen, and on its return the first tick
-        // catches up with what changed while it was hidden.
+        // catches up with what changed while it was hidden. Since nori 1.3.4 the desktop plays on with its
+        // window closed: then only the hooks below update Discord.
         timers::start(WATCH, WATCH_MS, true, timers::When::WhileVisible);
         self.update();
     }
@@ -389,10 +391,9 @@ impl Hooks for Presence {
     }
 }
 
-/// your server's share pages name its covers, so the plugin must reach your server. nori reaches only
-/// hosts a manifest names, so this names every common domain ending.
-// TODO: an upstream keyword for "the open profile's own server" would replace this list.
-const NET: &[&str] = &hosts::SERVERS;
+/// your server's share pages name its covers, so the plugin must reach your server: `server` is the open
+/// profile's own servers, their alternate addresses included (nori 1.3.4 and later).
+const NET: &[&str] = &["server"];
 
 /// Discord's pipes, any number (a second client takes the next).
 const PIPES: &[&str] = &["discord-ipc-*"];
@@ -416,7 +417,7 @@ const MANIFEST: Manifest = Manifest {
         Row::new("reconnect", RowKind::Action).glyph(Glyph::Gear),
     ],
     category: Category::Other,
-    ..Manifest::new("local.nori.discord-presence")
+    ..Manifest::new("net.arda0.discord-rich-presence")
 };
 
 nori_plugin_sdk::plugin!(Presence, MANIFEST, lifecycle, hooks);

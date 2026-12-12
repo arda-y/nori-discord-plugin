@@ -4,6 +4,9 @@ A [nori](https://github.com/norifm/nori) plugin that shows what you're playing o
 "Listening to …" with the song, artist, album cover and a progress bar. Optionally, a link to the song
 on your own server and a button of your own.
 
+Needs nori 1.3.4 or later, on the desktop (Windows, macOS, Linux). Android is not supported: it has no
+Discord pipe. Plugin id: `net.arda0.discord-rich-presence`.
+
 ## Layout
 
 | Path | What it is |
@@ -16,13 +19,16 @@ on your own server and a button of your own.
 ## How it works
 
 - **Discord:** nori opens Discord's pipe (`discord-ipc-N`) for the plugin once you allow it on the
-  plugin's page (nori 1.3.1 and later). The plugin speaks Discord's IPC protocol itself
-  (`plugin/src/ipc.rs`). The desktop app only: a phone has no Discord pipe.
+  plugin's page. The plugin speaks Discord's IPC protocol itself (`plugin/src/ipc.rs`). The desktop
+  app only: on Android the status line says it isn't supported.
 - **Events:** song changes, play and pause (`hooks`), plus `session.now` for the position. The status
-  clears while paused.
+  clears while paused. A timer catches seeks and repeats, and retries every 10 s when Discord can't be
+  reached, but only while nori's window is in view.
+- **Window closed:** since nori 1.3.4 the desktop keeps playing with its window closed. Then the seek and
+  repeat check and the 10 s retry pause; song changes, play and pause still update Discord.
 - **Covers:** your server's own cover, made public by the song's share: Navidrome's share page names it
-  (`og:image`, `/share/img/<signed id>`, no login, no expiry, so it's kept per song). The plugin may
-  only reach hosts its manifest names, so it names every common domain ending (`plugin/src/hosts.rs`).
+  (`og:image`, `/share/img/<signed id>`, no login, no expiry, so it's kept per song). The manifest asks
+  for `server` in `net`: nori lets the plugin reach the open profile's own servers, and no other host.
 - **Share link:** Subsonic `createShare` on your server, one song, expiring after 2 hours; reused for
   replays while it lasts. With auto share on, a click on the cover opens it, and optionally a button.
   Only public https links are posted (`plugin/src/share.rs`).
@@ -37,6 +43,14 @@ Needs Rust 1.97.1 (pinned in `plugin/rust-toolchain.toml`) with the `wasm32-wasi
 .\build.ps1
 ```
 
+`.\build.ps1 -Index` also adds the built package to `index.json` (`tools/index.py`, Python 3.11+): its
+version, plugin API, release URL and sha256. Upload exactly that `dist\` file as the asset of release
+`v<version>`: a rebuild packs new bytes, and nori refuses a package whose sha256 differs from the index.
+
 ## Install
 
-See `INSTALL.txt`.
+**From nori (recommended):** Settings > Plugins > add a repo, and type `arda-y/nori-discord-plugin`.
+nori reads `index.json` on this repository's `main` branch, warns that it isn't nori's own repo, then
+lists the plugin under Get plugins and offers its updates.
+
+**From a file:** see `INSTALL.txt`.

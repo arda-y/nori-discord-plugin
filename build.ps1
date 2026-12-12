@@ -1,4 +1,6 @@
 # Builds the nori plugin (wasm) into .\package, and its bundle into .\dist.
+# -Index: then adds the bundle to index.json (tools\index.py), for a release.
+param([switch]$Index)
 # Not "Stop": Windows PowerShell treats cargo's progress lines on stderr as errors. $LASTEXITCODE decides.
 $ErrorActionPreference = "Continue"
 $root = $PSScriptRoot
@@ -36,3 +38,8 @@ New-Zip "$dist\discord-presence-$version.noriplugin" $entries
 
 Write-Host "Plugin package: $pkg"
 Write-Host "Bundle:         $dist\discord-presence-$version.noriplugin"
+
+if ($Index) {
+    python "$root\tools\index.py" $version
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}

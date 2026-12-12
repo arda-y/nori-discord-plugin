@@ -1,12 +1,18 @@
-Discord Rich Presence for nori, 1.0.0
+Discord Rich Presence for nori, 2.0.0
 
-Needs nori 1.3.1 or later, and Discord's desktop app running. For covers, turn on EnableSharing in
-Navidrome.
+Needs nori 1.3.4 or later on the desktop, and Discord's desktop app running. Android is not supported.
+For covers, turn on EnableSharing in Navidrome.
+
+Updating from 1.0.0: 2.0.0 has a new plugin id (net.arda0.discord-rich-presence), so it installs next
+to the old one. Remove the old "Discord Rich Presence" (1.0.0) first, or both send to Discord.
 
 1. In nori: Settings > Plugins > Get plugins > Install from file, and pick
-   discord-presence-1.0.0.noriplugin.
+   discord-presence-2.0.0.noriplugin.
 2. On the plugin's page, allow Discord's pipe.
 3. Play a song. The plugin's status line says what it sent to Discord, including which buttons.
    Discord doesn't show you your own buttons; check from another account.
+
+With nori's window closed, songs, play and pause still update Discord; a seek shows once the window
+is back.
 
 Logs: %LOCALAPPDATA%\nori\logs\nori.log

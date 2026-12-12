@@ -1,0 +1,40 @@
+{
+  "name": "arda-y",
+  "plugins": [
+    {
+      "id": "net.arda0.discord-rich-presence",
+      "versions": [
+        {
+          "version": "2.0.0",
+          "api": 8,
+          "released": "2026-12-12",
+          "url": "https://github.com/arda-y/nori-discord-plugin/releases/download/v2.0.0/discord-presence-2.0.0.noriplugin",
+          "sha256": "d9acec3c42a5dc3199ade347515493e617356285d5baea05625a7d8e99ec9819"
+        }
+      ],
+      "name": "Discord Rich Presence",
+      "about": "Shows the song you're playing on your Discord profile.",
+      "source": "https://github.com/arda-y/nori-discord-plugin",
+      "readme": "https://raw.githubusercontent.com/arda-y/nori-discord-plugin/main/plugin/README.md",
+      "points": [
+        "lifecycle",
+        "hooks"
+      ],
+      "imports": [
+        "http",
+        "log",
+        "pipes",
+        "rows",
+        "session",
+        "store",
+        "subsonic",
+        "timers",
+        "types"
+      ],
+      "net": [
+        "server"
+      ],
+      "category": "other"
+    }
+  ]
+}
