@@ -1,7 +1,7 @@
 //! Discord Rich Presence for nori: shows the song playing as "Listening to …" on your Discord profile.
 //!
 //! Discord's desktop app listens on a pipe (`discord-ipc-N`), which nori opens for the plugin once the
-//! user allows it on the plugin's page (plugin API 8). Needs nori 1.3.4 or later, for `server` in `net`.
+//! user allows it on the plugin's page (plugin API 10). Needs nori 1.3.5 or later.
 
 mod ipc;
 mod share;

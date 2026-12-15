@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1
+- Needs nori 1.3.5 or later: SDK pinned to nori v1.3.5 (plugin API 10).
+- The plugin's page drops the note about nori's window being closed.
+
 ## 2.0.0
 - Needs nori 1.3.4 or later. The manifest asks for `server` in `net` (the open profile's own servers),
   in place of the list of common domain endings, so covers work on any server address.

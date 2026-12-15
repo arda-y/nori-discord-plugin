@@ -4,7 +4,7 @@ A [nori](https://github.com/norifm/nori) plugin that shows what you're playing o
 "Listening to …" with the song, artist, album cover and a progress bar. Optionally, a link to the song
 on your own server and a button of your own.
 
-Needs nori 1.3.4 or later, on the desktop (Windows, macOS, Linux). Android is not supported: it has no
+Needs nori 1.3.5 or later, on the desktop (Windows, macOS, Linux). Android is not supported: it has no
 Discord pipe. Plugin id: `net.arda0.discord-rich-presence`.
 
 ## Layout
