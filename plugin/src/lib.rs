@@ -3,6 +3,7 @@
 //! Discord's desktop app listens on a pipe (`discord-ipc-N`), which nori opens for the plugin once the
 //! user allows it on the plugin's page (plugin API 10). Needs nori 1.3.5 or later.
 
+mod catalog;
 mod ipc;
 mod share;
 
@@ -187,7 +188,15 @@ impl Presence {
 
 /// the cover Discord shows: the song's own cover when it's already public (a streaming plugin's CDN),
 /// else your server's, through the song's share. None shows the app's "nori" art asset.
+///
+/// With "use public cover art for Subsonic" on, a song on your own server (not a streaming one) gets its
+/// cover from a public catalog (`catalog`) by artist and album and nothing else: your server is never
+/// contacted for art, so no match just shows the app's art rather than falling back to a server share
+/// (which would need your server's address made public). Good for a private or LAN-only server.
 fn cover_for(song: &Song, share: Option<&str>) -> Option<String> {
+    if switch_row("public_cover") && !song.external {
+        return catalog::cover(song, flags_row("cover_services", catalog::ALL));
+    }
     let server = || if song.external { None } else { share::cover(&song.id, share) };
     song.cover.as_deref().and_then(public_cover).or_else(server)
 }
@@ -352,6 +361,14 @@ fn choice_row(id: &str) -> u32 {
     }
 }
 
+/// the bits of a flags row (each an option turned on), or `default` when the user hasn't touched it.
+fn flags_row(id: &str, default: u64) -> u64 {
+    match rows::get(id) {
+        Some(Value::Flags(bits)) => bits,
+        _ => default,
+    }
+}
+
 fn status(words: &str, args: &[String]) {
     rows::set_status("status", words, args);
 }
@@ -392,8 +409,9 @@ impl Hooks for Presence {
 }
 
 /// your server's share pages name its covers, so the plugin must reach your server: `server` is the open
-/// profile's own servers, their alternate addresses included (nori 1.3.4 and later).
-const NET: &[&str] = &["server"];
+/// profile's own servers, their alternate addresses included (nori 1.3.4 and later). The public cover
+/// catalogs (`catalog`) are the other hosts: reached only to look a cover up by artist and album.
+const NET: &[&str] = &["server", "itunes.apple.com", "api.deezer.com", "musicbrainz.org", "coverartarchive.org"];
 
 /// Discord's pipes, any number (a second client takes the next).
 const PIPES: &[&str] = &["discord-ipc-*"];
@@ -409,6 +427,8 @@ const MANIFEST: Manifest = Manifest {
         Row::new("status", RowKind::Status),
         Row::choice("display", &["show_app", "show_artist", "show_song"], 1),
         Row::new("app_id", RowKind::Text).hint("app_id_hint"),
+        Row::switch("public_cover", false).hint("public_cover_hint"),
+        Row::flags("cover_services", &["svc_itunes", "svc_deezer", "svc_musicbrainz"], catalog::ALL).hint("cover_services_hint"),
         Row::switch("auto_share", false).hint("auto_share_hint"),
         Row::switch("listen_button", false).hint("listen_button_hint"),
         Row::switch("custom_button", false),
