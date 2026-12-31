@@ -35,6 +35,21 @@ Discord pipe. Plugin id: `net.arda0.discord-rich-presence`.
 - **Status line:** the plugin's page says what was sent, including which buttons, since Discord hides
   your own buttons from you.
 
+## Flatpak install requirements
+
+If you installed Nori using Flatpak you will need to permit Nori to access the IPC Socket of Discord
+since Flatpak runs programs in an isolated sandbox.
+
+Using CLI: flatpak override --user --filesystem=xdg-run/discord-ipc-0 com.norifm.nori
+Using [Flatseal](https://flathub.org/en/apps/com.github.tchx84.Flatseal) GUI: nori -> Filesystem -> Other
+Files and add xdg-run/discord-ipc-0
+
+### Discord IPC numbering
+
+discord-ipc-0 is what should work for most people, but if you run multiple Discord clients (e.g. stable,
+canary or third party clients) you will likely have more IPCs and should add them as extra file overrides
+too. e.g. discord-ipc-1
+
 ## Build
 
 Needs Rust 1.97.1 (pinned in `plugin/rust-toolchain.toml`) with the `wasm32-wasip2` target.
